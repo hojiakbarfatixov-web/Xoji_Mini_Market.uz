@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xoji_mini_market.uz — Мини-маркет</title>
+  <style>
+    :root {
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+    header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; flex-wrap: wrap; }
+    .logo { font-size: 1.25rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+    .search-box { flex: 1; min-width: 200px; max-width: 420px; }
+    .search-box input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; outline: none; }
+    .search-box input:focus { border-color: var(--primary); }
+    .btn { border: none; cursor: pointer; border-radius: 10px; font-weight: 600; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; padding: 10px 16px; font-size: 0.95rem; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 8px 14px; font-size: 0.9rem; }
+    .btn-outline:hover, .btn-outline.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .hero { margin: 20px 0; background: linear-gradient(135deg, #16a34a, #0d9488); color: #fff; border-radius: 18px; padding: 36px 28px; display: flex; flex-direction: column; gap: 12px; }
+    .hero h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; }
+    .hero p { max-width: 560px; opacity: 0.95; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+    .hero .btn-white { background: #fff; color: var(--primary-dark); padding: 10px 18px; text-decoration: none; }
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 16px; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card-img { height: 140px; border-radius: 10px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 3.4rem; }
+    .card-cat { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .card-price { font-size: 1.05rem; font-weight: 800; color: var(--primary-dark); margin-top: auto; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 460px; border-radius: 16px; padding: 20px; max-height: 85vh; display: flex; flex-direction: column; gap: 14px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .cart-items { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; max-height: 300px; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; gap: 8px; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; cursor: pointer; font-weight: 700; }
+    .modal-footer { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .total-line { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; }
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 24px 0; margin-top: 24px; color: var(--muted); font-size: 0.9rem; }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    @media (max-width: 600px) {
+      .hero { padding: 26px 18px; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card-img { height: 110px; font-size: 2.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="logo">🛒 Xoji_mini_market.uz</a>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Поиск товаров..." />
+      </div>
+      <button class="btn btn-primary" id="openCartBtn">Корзина (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Свежие продукты каждый день</h1>
+      <p>Добро пожаловать в Xoji_mini_market.uz! Выбирайте товары в каталоге, добавляйте в корзину и оформляйте заказ за минуту.</p>
+      <div class="hero-actions">
+        <a href="#catalog" class="btn btn-white">Смотреть товары</a>
+        <button class="btn btn-outline" style="background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.4);" onclick="alert('Телефон: +998 90 000 00 00')">Связаться</button>
+      </div>
+    </section>
+
+    <section id="catalog">
+      <div class="categories" id="categories">
+        <button class="btn btn-outline active" data-cat="Все">Все</button>
+        <button class="btn btn-outline" data-cat="Овощи и фрукты">Овощи и фрукты</button>
+        <button class="btn btn-outline" data-cat="Напитки">Напитки</button>
+        <button class="btn btn-outline" data-cat="Молочное">Молочное</button>
+        <button class="btn btn-outline" data-cat="Сладости">Сладости</button>
+      </div>
+      <div class="products-grid" id="productsGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Ваша корзина</h2>
+        <button class="btn btn-outline" id="closeCartBtn">✕</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="modal-footer">
+        <div class="total-line">
+          <span>Итого:</span>
+          <span id="cartTotal">0 сум</span>
+        </div>
+        <button class="btn btn-primary" id="checkoutBtn">Оформить заказ</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Xoji_mini_market.uz</strong> — мини-маркет у дома</div>
+      <div>Ежедневно 08:00 – 23:00 • Ташкент</div>
+    </div>
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Яблоки красные (1 кг)", cat: "Овощи и фрукты", price: 18000, emoji: "🍎" },
+      { id: 2, name: "Бананы (1 кг)", cat: "Овощи и фрукты", price: 24000, emoji: "🍌" },
+      { id: 3, name: "Молоко свежее (1 л)", cat: "Молочное", price: 14000, emoji: "🥛" },
+      { id: 4, name: "Сыр твёрдый (250 г)", cat: "Молочное", price: 32000, emoji: "🧀" },
+      { id: 5, name: "Сок апельсиновый (1 л)", cat: "Напитки", price: 16000, emoji: "🧃" },
+      { id: 6, name: "Вода минеральная (1.5 л)", cat: "Напитки", price: 6000, emoji: "💧" },
+      { id: 7, name: "Шоколад молочный", cat: "Сладости", price: 15000, emoji: "🍫" },
+      { id: 8, name: "Печенье домашнее", cat: "Сладости", price: 22000, emoji: "🍪" }
+    ];
+    let activeCat = "Все", searchQuery = "", cart = {};
+    const productsGrid = document.getElementById("productsGrid");
+    const cartCount = document.getElementById("cartCount");
+    const cartItems = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const cartModal = document.getElementById("cartModal");
+    const formatPrice = (n) => n.toLocaleString("ru-RU") + " сум";
+
+    function renderProducts() {
+      const filtered = products.filter(p => (activeCat === "Все" || p.cat === activeCat) && p.name.toLowerCase().includes(searchQuery.toLowerCase()));
+      productsGrid.innerHTML = filtered.length ? filtered.map(p => `
+        <div class="card">
+          <div class="card-img">${p.emoji}</div>
+          <div class="card-cat">${p.cat}</div>
+          <div class="card-title">${p.name}</div>
+          <div class="card-price">${formatPrice(p.price)}</div>
+          <button class="btn btn-primary" onclick="addToCart(${p.id})">В корзину</button>
+        </div>
+      `).join("") : "<p style='color:#64748b'>Ничего не найдено.</p>";
+    }
+
+    function addToCart(id) { cart[id] = (cart[id] || 0) + 1; updateCartUI(); }
+    function changeQty(id, d) { if (!cart[id]) return; cart[id] += d; if (cart[id] <= 0) delete cart[id]; updateCartUI(); }
+
+    function updateCartUI() {
+      const entries = Object.entries(cart);
+      cartCount.textContent = entries.reduce((s, [, q]) => s + q, 0);
+      let total = 0;
+      cartItems.innerHTML = entries.length ? entries.map(([id, q]) => {
+        const p = products.find(i => i.id === Number(id));
+        total += p.price * q;
+        return `<div class="cart-row"><div><div style="font-weight:600">${p.emoji} ${p.name}</div><div style="font-size:0.85rem;color:#64748b">${formatPrice(p.price)}</div></div><div class="qty-controls"><button class="qty-btn" onclick="changeQty(${p.id},-1)">-</button><span>${q}</span><button class="qty-btn" onclick="changeQty(${p.id},1)">+</button></div></div>`;
+      }).join("") : "<p style='color:#64748b'>Корзина пока пуста.</p>";
+      cartTotal.textContent = formatPrice(total);
+    }
+
+    document.getElementById("categories").addEventListener("click", (e) => {
+      if (!e.target.dataset.cat) return;
+      document.querySelectorAll("#categories button").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      activeCat = e.target.dataset.cat;
+      renderProducts();
+    });
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; renderProducts(); });
+    document.getElementById("openCartBtn").addEventListener("click", () => cartModal.classList.add("open"));
+    document.getElementById("closeCartBtn").addEventListener("click", () => cartModal.classList.remove("open"));
+    cartModal.addEventListener("click", (e) => { if (e.target === cartModal) cartModal.classList.remove("open"); });
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (!Object.keys(cart).length) return alert("Добавьте хотя бы один товар в корзину.");
+      alert("Спасибо за заказ в Xoji_mini_market.uz! Мы скоро свяжемся с вами.");
+      cart = {}; updateCartUI(); cartModal.classList.remove("open");
+    });
+
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
